@@ -146,22 +146,30 @@ function loadPatrol() {
 }
 
 // ===== ③ 快捷功能 =====
-const quickList = [
-  { name: '巡查打卡', icon: '📋', cls: 'q-blue', path: '/pages/workorder/WorkOrderList', tab: false },
-  { name: '巡查线路', icon: '🗺️', cls: 'q-indigo', path: '/pages/route/RouteList', tab: false },
-  { name: '盘点台账', icon: '🔍', cls: 'q-green', path: '/pages/inventory/Inventory', tab: true },
-  { name: '盘点报告', icon: '📊', cls: 'q-teal', path: '/pages/inventory/Report', tab: false },
-  { name: '批量打印', icon: '🖨️', cls: 'q-orange', path: '/pages/print/DeviceLabelPrint', tab: false },
-  { name: '定位绑定', icon: '📍', cls: 'q-purple', path: '/pages/print/ScanBind', tab: false },
-  { name: '资产查询', icon: '📦', cls: 'q-cyan', path: '/pages/asset/AssetHub', tab: true },
-]
+const auth = useAuthStore()
+/** 排班日历仅指定账号可见（与「我的」页权限一致，避免两处规则分叉） */
+const canSeeSchedule = computed(() => auth.user?.phone === '13570383740')
+const quickList = computed(() => {
+  const list: Array<{ name: string; icon: string; cls: string; path: string; tab: boolean }> = [
+    { name: '巡查打卡', icon: '📋', cls: 'q-blue', path: '/pages/workorder/WorkOrderList', tab: false },
+    { name: '巡查线路', icon: '🗺️', cls: 'q-indigo', path: '/pages/route/RouteList', tab: false },
+    { name: '盘点台账', icon: '🔍', cls: 'q-green', path: '/pages/inventory/Inventory', tab: true },
+    { name: '盘点报告', icon: '📊', cls: 'q-teal', path: '/pages/inventory/Report', tab: false },
+    { name: '批量打印', icon: '🖨️', cls: 'q-orange', path: '/pages/print/DeviceLabelPrint', tab: false },
+    { name: '定位绑定', icon: '📍', cls: 'q-purple', path: '/pages/print/ScanBind', tab: false },
+    { name: '资产查询', icon: '📦', cls: 'q-cyan', path: '/pages/asset/AssetHub', tab: true },
+  ]
+  if (canSeeSchedule.value) {
+    list.push({ name: '排班日历', icon: '📅', cls: 'q-schedule', path: '/pages/schedule/Schedule', tab: false })
+  }
+  return list
+})
 
 // ===== ④ 数据表 =====
 const tables = ref<AssetDataTable[]>([])
 const tablesLoaded = ref(false)
 
 // ===== ⑤ 个人信息 =====
-const auth = useAuthStore()
 const displayName = computed(() => auth.user?.real_name || auth.user?.phone || '未命名用户')
 const roleName = computed(() => auth.user?.role_name || '项目管理员')
 const phone = computed(() => auth.user?.phone || '')
@@ -365,6 +373,7 @@ function onQuick(q: { path: string; tab: boolean; name: string }) {
 .q-cyan { background: #e6f7f8; }
 .q-indigo { background: #e8eeff; }
 .q-teal { background: #e4f7f2; }
+.q-schedule { background: #f3ecff; }
 
 /* 数据表列表 */
 .tbl {
