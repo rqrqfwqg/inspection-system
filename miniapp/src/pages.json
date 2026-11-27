@@ -133,6 +133,12 @@
       "style": {
         "navigationBarTitleText": "用户服务协议"
       }
+    },
+    {
+      "path": "pages/schedule/Schedule",
+      "style": {
+        "navigationBarTitleText": "排班日历"
+      }
     }
   ],
   "globalStyle": {

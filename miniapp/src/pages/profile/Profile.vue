@@ -22,6 +22,9 @@
       <view class="menu-item" @tap="goScanBind">
         <text>📍 扫码定位绑定</text><text class="arrow">›</text>
       </view>
+      <view class="menu-item" v-if="canSeeSchedule" @tap="goSchedule">
+        <text>📅 排班日历</text><text class="arrow">›</text>
+      </view>
     </view>
 
     <view class="section-title">关于</view>
@@ -57,6 +60,8 @@ const version = getAppVersion()
 const envTag = envLabel(getEnvVersion())
 
 const initial = computed(() => (auth.user?.real_name || auth.user?.phone || '?').charAt(0))
+/** 排班日历仅指定账号可见（用户指定手机号） */
+const canSeeSchedule = computed(() => auth.user?.phone === '13570383740')
 const roleLabel = computed(() => {
   const r = auth.user?.role
   if (r === 'admin') return '管理员'
@@ -77,6 +82,10 @@ function goPrint() {
 }
 function goScanBind() {
   uni.navigateTo({ url: '/pages/print/ScanBind' })
+}
+function goSchedule() {
+  if (!canSeeSchedule.value) return
+  uni.navigateTo({ url: '/pages/schedule/Schedule' })
 }
 function goAgreement() {
   uni.navigateTo({ url: '/pages/legal/Agreement' })
